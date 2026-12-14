@@ -20,6 +20,21 @@ namespace NebulaPatcher.Patches.Misc;
 // This part only get patch when Multiplayer.IsDedicated is true
 internal class Dedicated_Server_Patches
 {
+    // A missing, unreadable or outdated options.xml makes the game ask for a language before it preloads.
+    // Nobody can click that choice in nographics mode, so the server would wait on it forever.
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(VFPreload), nameof(VFPreload.Start))]
+    public static void VFPreloadStart_Prefix()
+    {
+        if (!GameOption.newlyCreated)
+        {
+            return;
+        }
+        // The options keep their defaults, where the language follows the system language
+        GameOption.newlyCreated = false;
+        Log.Info("No valid options.xml found, skipping the language selection and using default options");
+    }
+
     [HarmonyPostfix]
     [HarmonyPatch(typeof(GameMain), nameof(GameMain.Begin))]
     public static void GameMainBegin_Postfix()
