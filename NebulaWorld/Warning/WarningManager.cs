@@ -29,6 +29,11 @@ public class WarningManager : IDisposable
     public int TickData { get; set; }
     public long LastRequestTime { get; set; }
 
+    /// <summary>
+    /// True while the host refreshes the warning pool outside of the game tick (dedicated server only).
+    /// </summary>
+    public bool IsRefreshing { get; private set; }
+
     public void Dispose()
     {
         requesters = null;
@@ -61,6 +66,7 @@ public class WarningManager : IDisposable
     public void SendBroadcastIfNeeded()
     {
         ws = GameMain.data.warningSystem;
+        RefreshIfDeferred();
         var hasChanged = CheckAndUpdateSignal();
         if (hasChanged)
         {
@@ -91,6 +97,27 @@ public class WarningManager : IDisposable
         while (requesters.TryTake(out var conn))
         {
             conn.SendPacket(warningDataPacket);
+        }
+    }
+
+    private void RefreshIfDeferred()
+    {
+        // WarningSystem.WarningLogic walks every warning of every planet to rebuild the pool states and the
+        // per-signal counts. Nothing in the simulation reads its result: only the warning UI of the local
+        // player and the packets below do. A dedicated server has no local player, so the per-tick call is
+        // skipped there (see WarningSystem_Patch) and the refresh is done here, right before the result is sent.
+        if (!Multiplayer.IsDedicated)
+        {
+            return;
+        }
+        IsRefreshing = true;
+        try
+        {
+            ws.WarningLogic(GameMain.gameTick);
+        }
+        finally
+        {
+            IsRefreshing = false;
         }
     }
 

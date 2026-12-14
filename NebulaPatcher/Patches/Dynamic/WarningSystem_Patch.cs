@@ -16,11 +16,28 @@ internal class WarningSystem_Patch
 {
     [HarmonyPrefix]
     [HarmonyPatch(nameof(WarningSystem.RemoveWarningData))]
-    [HarmonyPatch(nameof(WarningSystem.WarningLogic))]
     public static bool AlterWarningData_Prefix()
     {
         //Let warningPool only be updated by packet
         return !Multiplayer.IsActive || Multiplayer.Session.LocalPlayer.IsHost;
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(nameof(WarningSystem.WarningLogic))]
+    public static bool WarningLogic_Prefix()
+    {
+        if (!Multiplayer.IsActive)
+        {
+            return true;
+        }
+        if (!Multiplayer.Session.LocalPlayer.IsHost)
+        {
+            //Let warningPool only be updated by packet
+            return false;
+        }
+        // Dedicated server: no local player reads the warnings, so skip the per-tick refresh.
+        // WarningManager refreshes the pool once per broadcast interval, right before sending it to clients.
+        return !Multiplayer.IsDedicated || Multiplayer.Session.Warning.IsRefreshing;
     }
 
     [HarmonyPrefix]
