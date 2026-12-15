@@ -26,7 +26,8 @@ public class CommandHandler : ICommandHandler
             Connected = players?.Connected.Count ?? 0,
             HandItem = GameMain.mainPlayer?.inhandItemId ?? 0,
             Tool = GameMain.mainPlayer?.controller?.actionBuild?.activeTool?.GetType().Name,
-            StationWindow = Stations.Shown()
+            StationWindow = Stations.Shown(),
+            Travelling = GameMain.mainPlayer?.fastTravelling ?? false
         };
     }
 
@@ -170,6 +171,37 @@ public class CommandHandler : ICommandHandler
     public ActionResult Handle(AddPlanetRoute command)
     {
         return Routes.AddPlanetRoute(command.ItemId);
+    }
+
+    public List<PlanetInfo> Handle(GetPlanets command)
+    {
+        return Activities.Planets();
+    }
+
+    public ActionResult Handle(TravelToPlanet command)
+    {
+        return Activities.TravelTo(command.PlanetId);
+    }
+
+    public ActionResult Handle(MoveToStation command)
+    {
+        return Activities.MoveToStation(command.Index);
+    }
+
+    public ActionResult Handle(OpenStationAt command)
+    {
+        return Activities.OpenStation(command.Index);
+    }
+
+    public Done Handle(CloseWindows command)
+    {
+        Activities.CloseWindows();
+        return new Done();
+    }
+
+    public ActionResult Handle(DismantleAt command)
+    {
+        return Activities.DismantleAt(command.East, command.North);
     }
 
     private static Phase GetPhase()

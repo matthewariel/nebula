@@ -32,4 +32,6 @@ public class Status
     public string Tool { get; set; }
     // Station whose window shows its settings; 0 while closed, and on a client until the host's data arrived
     public int StationWindow { get; set; }
+    // A fast travel (TravelToPlanet) is under way
+    public bool Travelling { get; set; }
 }

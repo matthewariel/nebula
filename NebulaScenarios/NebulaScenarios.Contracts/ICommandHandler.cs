@@ -35,4 +35,10 @@ public interface ICommandHandler
     ActionResult Handle(ChangeStation command);
     ActionResult Handle(SetStarmap command);
     ActionResult Handle(AddPlanetRoute command);
+    List<PlanetInfo> Handle(GetPlanets command);
+    ActionResult Handle(TravelToPlanet command);
+    ActionResult Handle(MoveToStation command);
+    ActionResult Handle(OpenStationAt command);
+    Done Handle(CloseWindows command);
+    ActionResult Handle(DismantleAt command);
 }

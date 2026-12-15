@@ -1,9 +1,10 @@
-# Nebula scenarios
+﻿# Nebula scenarios
 
 Multiplayer tests against real game instances: a host and clients, each with the scenario agent, driven by Gherkin scenarios.
 
 - `NebulaScenarios.Agent`: BepInEx plugin, inert unless the game starts with `-scenario-agent PORT -scenario-name NAME`. Runs the runner's commands on the main thread, through the menus and game methods a player triggers.
 - `NebulaScenarios.Contracts`: the commands. A command without a handler in the agent does not compile.
+  `Activities.cs` holds commands for scripted benchmark players (dsp-lab): list planets, fast travel, move to and open stations, close windows, dismantle at a point.
 - `NebulaScenarios`: the runner (Reqnroll on MSTest). Scenarios in `Features/`, steps in `Steps/`.
 - `scripts`: start and stop one instance, on Windows (`.ps1`) or under Wine on macOS and Linux (`.sh`).
 
