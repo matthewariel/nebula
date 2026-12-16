@@ -1,6 +1,7 @@
 ﻿#region
 
 using System.Collections.Generic;
+using System.Linq;
 using NebulaModel;
 using NebulaScenarios.Contracts;
 using NebulaWorld;
@@ -27,7 +28,11 @@ public class CommandHandler : ICommandHandler
             HandItem = GameMain.mainPlayer?.inhandItemId ?? 0,
             Tool = GameMain.mainPlayer?.controller?.actionBuild?.activeTool?.GetType().Name,
             StationWindow = Stations.Shown(),
-            Travelling = GameMain.mainPlayer?.fastTravelling ?? false
+            Travelling = GameMain.mainPlayer?.fastTravelling ?? false,
+            StorageWindow = Items.StorageShown(),
+            FreeSlots = GameMain.mainPlayer?.package?.grids.Take(GameMain.mainPlayer.package.size).Count(g => g.count == 0) ?? 0,
+            FactoriesAskedAgain = FactoryReload.Requests,
+            FactoriesImportedAgain = FactoryReload.Imports
         };
     }
 
@@ -202,6 +207,77 @@ public class CommandHandler : ICommandHandler
     public ActionResult Handle(DismantleAt command)
     {
         return Activities.DismantleAt(command.East, command.North);
+    }
+
+    public ActionResult Handle(OpenBuildingAt command)
+    {
+        return Items.OpenBuildingAt(command.East, command.North);
+    }
+
+    public ActionResult Handle(MoveStorage command)
+    {
+        return Items.MoveStorage(command.ToStorage);
+    }
+
+    public ActionResult Handle(DropItems command)
+    {
+        return Items.Drop(command.ItemId, command.Stacks);
+    }
+
+    public ActionResult Handle(PickUpItems command)
+    {
+        return Items.PickUp(command.RadiusM);
+    }
+
+    public ActionResult Handle(MoveToBelt command)
+    {
+        return Items.MoveToBelt(command.ItemId);
+    }
+
+    public ActionResult Handle(PutOnBelts command)
+    {
+        return Items.PutOnBelts(command.ItemId, command.Count, command.RadiusM);
+    }
+
+    public Dictionary<int, int> Handle(CopyBlueprint command)
+    {
+        return Blueprints.Copy(command.ItemId, command.Index, command.RadiusM, command.MaxBuildings);
+    }
+
+    public ActionResult Handle(SelectBlueprint command)
+    {
+        return Blueprints.Select();
+    }
+
+    public ActionResult Handle(PasteBlueprint command)
+    {
+        return Blueprints.Paste(command.East, command.North);
+    }
+
+    public ActionResult Handle(DismantleArea command)
+    {
+        return Blueprints.DismantleArea(command.East, command.North);
+    }
+
+    public Dictionary<string, int> Handle(CountNear command)
+    {
+        return Blueprints.CountNear(command.East, command.North, command.RadiusM);
+    }
+
+    public ActionResult Handle(ReloadFactory command)
+    {
+        return FactoryReload.Mark(command.PlanetId);
+    }
+
+    public Done Handle(TeleportTo command)
+    {
+        Setup.TeleportTo(command.Position);
+        return new Done();
+    }
+
+    public Dictionary<string, string> Handle(GetStoragesNear command)
+    {
+        return Items.StoragesNear(command.Position, command.RadiusM);
     }
 
     private static Phase GetPhase()

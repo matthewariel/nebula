@@ -41,4 +41,18 @@ public interface ICommandHandler
     ActionResult Handle(OpenStationAt command);
     Done Handle(CloseWindows command);
     ActionResult Handle(DismantleAt command);
+    ActionResult Handle(OpenBuildingAt command);
+    ActionResult Handle(MoveStorage command);
+    ActionResult Handle(DropItems command);
+    ActionResult Handle(PickUpItems command);
+    ActionResult Handle(MoveToBelt command);
+    ActionResult Handle(PutOnBelts command);
+    Dictionary<int, int> Handle(CopyBlueprint command);
+    ActionResult Handle(PasteBlueprint command);
+    ActionResult Handle(SelectBlueprint command);
+    ActionResult Handle(DismantleArea command);
+    Dictionary<string, int> Handle(CountNear command);
+    ActionResult Handle(ReloadFactory command);
+    Done Handle(TeleportTo command);
+    Dictionary<string, string> Handle(GetStoragesNear command);
 }

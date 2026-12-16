@@ -38,6 +38,7 @@ public static class Activities
                 Gas = planet.type == EPlanetType.Gas,
                 Stations = stations.TryGetValue(planet.id, out var n) ? n : 0,
                 FactoryLoaded = planet.factoryLoaded,
+                Entities = planet.factory?.entityCount ?? 0,
                 Distance = (planet.uPosition - from).magnitude / MetersPerLightYear
             })
             .ToList();
@@ -110,6 +111,7 @@ public static class Activities
         {
             return ActionResult.Of(Outcome.Missing, $"build tool {tool?.GetType().Name ?? "none"} is active");
         }
+        actionBuild.dismantleTool.cursorType = 0;     // one building at a time (DismantleArea leaves the area brush on)
         using var pointer = new Pointer(Pointer.Above(Surface.Offset(east, north)));
         // The tool acts on the press and clears its previews then; read them while hovering before.
         pointer.Hover(tool);

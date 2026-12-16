@@ -15,4 +15,12 @@ public static class VFInput_Patch
     {
         Pointer.OverrideButton(ref __result);
     }
+
+    // The blueprint paste tool reads the left button here instead.
+    [HarmonyPostfix]
+    [HarmonyPatch(nameof(VFInput.blueprintPasteOperate0), MethodType.Getter)]
+    public static void blueprintPasteOperate0_Postfix(ref VFInput.InputValue __result)
+    {
+        Pointer.OverrideButton(ref __result);
+    }
 }

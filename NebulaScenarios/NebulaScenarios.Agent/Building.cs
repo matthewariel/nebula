@@ -86,6 +86,7 @@ public static class Building
         {
             return ActionResult.Of(Outcome.Missing, $"build tool {tool?.GetType().Name ?? "none"} is active");
         }
+        actionBuild.dismantleTool.cursorType = 0;          // one building at a time
         var factory = GameMain.localPlanet?.factory;
         var objIds = factory == null
             ? []

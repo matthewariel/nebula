@@ -53,6 +53,12 @@ public sealed class Pointer : IDisposable
         Tick(tool, new VFInput.InputValue { onUp = true });
     }
 
+    // The button kept down from an earlier frame, as in a drag.
+    public void Hold(BuildTool tool)
+    {
+        Tick(tool, new VFInput.InputValue { value = 1f, pressing = true });
+    }
+
     // Ends a slider drag: Nebula sends slider changes on the frame the button is released.
     public static void Release(ManualBehaviour window)
     {

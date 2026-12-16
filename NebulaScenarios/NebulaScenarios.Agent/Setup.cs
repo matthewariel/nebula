@@ -48,4 +48,14 @@ public static class Setup
         }
         UIRoot.instance.uiGame.globemap.LocalPlanetTeleport(Surface.Offset(east, north).normalized * player.position.magnitude);
     }
+
+    // The globe map's teleport to a point of the local planet.
+    public static void TeleportTo(float[] position)
+    {
+        if (GameMain.mainPlayer.planetData == null || position is not { Length: 3 })
+        {
+            throw new InvalidOperationException("The local player is not on a planet, or no [x, y, z] given");
+        }
+        UIRoot.instance.uiGame.globemap.LocalPlanetTeleport(new UnityEngine.Vector3(position[0], position[1], position[2]));
+    }
 }

@@ -24,6 +24,8 @@ public class PlanetInfo
     public int Stations { get; set; }
     // This peer has the planet's factory (a client asks the host for it on its first visit)
     public bool FactoryLoaded { get; set; }
+    // Buildings in the factory as this peer has it; 0 when it never had the factory
+    public int Entities { get; set; }
     // From the local player, in light years
     public double Distance { get; set; }
 }

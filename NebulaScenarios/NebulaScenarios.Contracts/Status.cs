@@ -34,4 +34,11 @@ public class Status
     public int StationWindow { get; set; }
     // A fast travel (TravelToPlanet) is under way
     public bool Travelling { get; set; }
+    // Storage box whose window shows its contents; 0 while closed, and on a client until the host's data arrived
+    public int StorageWindow { get; set; }
+    // Empty slots in the local player's inventory
+    public int FreeSlots { get; set; }
+    // Factories this client asked the host for again (ReloadFactory) and imported again, since the game started
+    public int FactoriesAskedAgain { get; set; }
+    public int FactoriesImportedAgain { get; set; }
 }
