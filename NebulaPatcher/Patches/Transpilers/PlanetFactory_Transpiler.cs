@@ -299,6 +299,45 @@ internal class PlanetFactory_Transpiler
         }
     }
 
+    [HarmonyTranspiler]
+    [HarmonyPatch(nameof(PlanetFactory.TakeBackItemsInEntity))]
+    public static IEnumerable<CodeInstruction> TakeBackItemsInEntity_Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        /*  The game forces a full garbage collection after it empties a storage box, a station or a dispenser that is
+            being dismantled. That stops the whole process for as long as it takes to scan the entire managed heap
+            (135-190 ms on a large save). When the dismantle replays another player's request, which on a dedicated
+            server is every dismantle, the host and every peer that has the planet loaded pay it once per object.
+
+            Replace: GC.Collect();
+            To:      CollectUnlessRemoteRequest();
+        */
+        var collect = AccessTools.Method(typeof(GC), nameof(GC.Collect), Type.EmptyTypes);
+        var replacement = AccessTools.Method(typeof(PlanetFactory_Transpiler), nameof(CollectUnlessRemoteRequest));
+        var codes = instructions.ToList();
+        var replaced = 0;
+        foreach (var code in codes.Where(code => code.Calls(collect)))
+        {
+            code.operand = replacement;
+            replaced++;
+        }
+        if (replaced == 0)
+        {
+            Log.Warn("PlanetFactory.TakeBackItemsInEntity_Transpiler found no GC.Collect call; dismantles keep the game's forced collection.");
+        }
+        return codes;
+    }
+
+    private static void CollectUnlessRemoteRequest()
+    {
+        // Only the player who dismantled pays for the forced collection, as in single player.
+        if (Multiplayer.IsActive && Multiplayer.Session.Factories.IsIncomingRequest.Value &&
+            Multiplayer.Session.Factories.PacketAuthor != Multiplayer.Session.LocalPlayer.Id)
+        {
+            return;
+        }
+        GC.Collect();
+    }
+
     private static void SetVeinPos(PlanetFactory factory, int veinId, Vector3 pos)
     {
         var oldVeinPos = factory.veinPool[veinId].pos;
