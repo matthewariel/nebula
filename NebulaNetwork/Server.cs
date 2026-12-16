@@ -46,6 +46,10 @@ public class Server : IServer
     private const float LAUNCH_UPDATE_INTERVAL = 4;
     private const float DYSONSPHERE_UPDATE_INTERVAL = 2;
     private const float WARNING_UPDATE_INTERVAL = 1;
+    private const float LIVENESS_CHECK_INTERVAL = 1;
+    // A client in the game sends its movement 10 times a second and a game state request every second, so a full
+    // minute without any message means its connection no longer works, even when the socket still looks open.
+    private const double CLIENT_SILENCE_LIMIT_S = 60;
     private readonly bool loadSaveFile;
 
     private float dysonLaunchUpateTimer = 1;
@@ -56,6 +60,7 @@ public class Server : IServer
 
     private WebSocketServer socket;
     private float warningUpdateTimer;
+    private float livenessCheckTimer;
 
     public ConcurrentPlayerCollection Players { get; } = new();
 
@@ -408,6 +413,13 @@ public class Server : IServer
     {
         PacketProcessor.ProcessPacketQueue();
 
+        livenessCheckTimer += Time.unscaledDeltaTime;
+        if (livenessCheckTimer >= LIVENESS_CHECK_INTERVAL)
+        {
+            livenessCheckTimer = 0;
+            DropSilentClients();
+        }
+
         if (!Multiplayer.Session.IsGameLoaded)
         {
             return;
@@ -448,6 +460,38 @@ public class Server : IServer
 
         warningUpdateTimer = 0;
         Multiplayer.Session.Warning.SendBroadcastIfNeeded();
+    }
+
+    // Closes the connection of a player in the game who has sent nothing for CLIENT_SILENCE_LIMIT_S. Without this a
+    // connection whose receiving side has stopped stays a player forever: the host keeps sending to it, and never
+    // learns that the client left. The close runs off the main thread; the usual disconnect handling follows.
+    private static readonly HashSet<NebulaConnection> closing = [];
+
+    private static void DropSilentClients()
+    {
+        foreach (var conn in WebSocketService.Connections)
+        {
+            if (conn.ConnectionStatus != EConnectionStatus.Connected || closing.Contains(conn))
+            {
+                continue;
+            }
+            var silent = conn.SecondsSinceReceived;
+            if (silent < CLIENT_SILENCE_LIMIT_S)
+            {
+                continue;
+            }
+            closing.Add(conn);
+            Log.Warn($"Nothing received from client {conn.Id} for {silent:F0} s; closing its connection");
+            try
+            {
+                conn.peerSocket.CloseAsync(CloseStatusCode.Away, "No data from the client for a minute");
+            }
+            catch (Exception e)
+            {
+                Log.Warn($"Closing the silent connection {conn.Id} failed: {e.Message}");
+            }
+        }
+        closing.RemoveWhere(conn => !WebSocketService.Connections.Contains(conn));
     }
 
     private static void DisableNagleAlgorithm(WebSocketServer socketServer)

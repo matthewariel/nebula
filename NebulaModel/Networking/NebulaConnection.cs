@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Net;
+using System.Threading;
 using System.Text;
 using NebulaAPI.Networking;
 using NebulaModel.Logger;
@@ -27,6 +29,14 @@ public class NebulaConnection : INebulaConnection
     private EConnectionStatus connectionStatus = EConnectionStatus.Undefined;
 
     public bool IsAlive => peerSocket?.IsAlive ?? false;
+
+    // When the last message from the peer arrived (Stopwatch timestamp), for the host's liveness check.
+    private long lastReceived = Stopwatch.GetTimestamp();
+
+    public void MarkReceived() => Interlocked.Exchange(ref lastReceived, Stopwatch.GetTimestamp());
+
+    public double SecondsSinceReceived =>
+        (Stopwatch.GetTimestamp() - Interlocked.Read(ref lastReceived)) / (double)Stopwatch.Frequency;
 
     public int Id { get; }
 
