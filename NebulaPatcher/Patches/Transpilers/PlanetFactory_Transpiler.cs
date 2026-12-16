@@ -305,8 +305,10 @@ internal class PlanetFactory_Transpiler
     {
         /*  The game forces a full garbage collection after it empties a storage box, a station or a dispenser that is
             being dismantled. That stops the whole process for as long as it takes to scan the entire managed heap
-            (135-190 ms on a large save). When the dismantle replays another player's request, which on a dedicated
+            (over 100 ms on large saves). When the dismantle replays another player's request, which on a dedicated
             server is every dismantle, the host and every peer that has the planet loaded pay it once per object.
+            Only multiplayer replays need this, so it lives here; it does not depend on BulletTime, whose RemoveGC
+            option removes the same kind of call from the build tools only.
 
             Replace: GC.Collect();
             To:      CollectUnlessRemoteRequest();
