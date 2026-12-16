@@ -408,6 +408,14 @@ public class Server : IServer
     {
         PacketProcessor.ProcessPacketQueue();
 
+        if (ConnectionWatch.Due())
+        {
+            foreach (var conn in WebSocketService.Connections)
+            {
+                ConnectionWatch.Check(conn, "host");
+            }
+        }
+
         if (!Multiplayer.Session.IsGameLoaded)
         {
             return;

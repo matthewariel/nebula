@@ -18,6 +18,8 @@ public class WebSocketService : WebSocketBehavior
     // websocket-sharp runs each connection on a thread pool thread, so clients joining together open at once.
     private static readonly ConcurrentDictionary<int, NebulaConnection> connections = new();
 
+    internal static System.Collections.Generic.ICollection<NebulaConnection> Connections => connections.Values;
+
     public WebSocketService() { }
 
     public WebSocketService(Server server, NebulaNetPacketProcessor packetProcessor)
@@ -52,6 +54,7 @@ public class WebSocketService : WebSocketBehavior
         // Find created NebulaConnection
         if (connections.TryGetValue(Context.UserEndPoint.GetHashCode(), out var conn))
         {
+            conn.MarkReceived();
             PacketProcessor.EnqueuePacketForProcessing(e.RawData, conn);
         }
         else

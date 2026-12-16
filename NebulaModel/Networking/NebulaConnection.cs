@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Net;
+using System.Threading;
 using System.Text;
 using NebulaAPI.Networking;
 using NebulaModel.Logger;
@@ -27,6 +29,27 @@ public class NebulaConnection : INebulaConnection
     private EConnectionStatus connectionStatus = EConnectionStatus.Undefined;
 
     public bool IsAlive => peerSocket?.IsAlive ?? false;
+
+    // Liveness bookkeeping (Stopwatch timestamps): when the last message arrived from the peer, and when the last
+    // send handed to the socket completed.
+    private long lastReceived = Stopwatch.GetTimestamp();
+    private long lastSendDone = Stopwatch.GetTimestamp();
+
+    public void MarkReceived() => Interlocked.Exchange(ref lastReceived, Stopwatch.GetTimestamp());
+
+    public double SecondsSinceReceived =>
+        (Stopwatch.GetTimestamp() - Interlocked.Read(ref lastReceived)) / (double)Stopwatch.Frequency;
+
+    public double SecondsSinceSendDone =>
+        (Stopwatch.GetTimestamp() - Interlocked.Read(ref lastSendDone)) / (double)Stopwatch.Frequency;
+
+    // A send is in flight (handed to the socket, not completed yet) and how many wait behind it.
+    public bool SendInFlight => !enable;
+
+    public int PendingSends
+    {
+        get { lock (pendingPackets) return pendingPackets.Count; }
+    }
 
     public int Id { get; }
 
@@ -99,6 +122,7 @@ public class NebulaConnection : INebulaConnection
 
     private void OnSendCompleted(bool result)
     {
+        Interlocked.Exchange(ref lastSendDone, Stopwatch.GetTimestamp());
         lock (pendingPackets)
         {
             enable = true;

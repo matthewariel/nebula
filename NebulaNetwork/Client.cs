@@ -210,6 +210,11 @@ public class Client : IClient
     {
         PacketProcessor.ProcessPacketQueue();
 
+        if (ConnectionWatch.Due())
+        {
+            ConnectionWatch.Check(serverConnection, "client");
+        }
+
         if (Multiplayer.Session.IsGameLoaded)
         {
             mechaSynchonizationTimer += Time.deltaTime;
@@ -247,6 +252,7 @@ public class Client : IClient
 
     private void ClientSocket_OnMessage(object sender, MessageEventArgs e)
     {
+        serverConnection?.MarkReceived();
         if (!Multiplayer.IsLeavingGame)
         {
             PacketProcessor.EnqueuePacketForProcessing(e.RawData, serverConnection);
