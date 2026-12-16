@@ -55,7 +55,56 @@ public class FactorySteps(Game game)
     [When("^(host|client [A-Z]) dismantles the (.+)$")]
     public async Task WhenPeerDismantles(string peer, string item)
     {
+        collectionsBefore = await Collections();
         await ClickObject(peer, item, new SelectDismantle(), "BuildTool_Dismantle", "dismantles");
+    }
+
+    // Into the first one by entity id on their planet, as the storage window's transfer does
+    [Given("^(host|client [A-Z]) has put (\\d+) (.+) into the (.+)$")]
+    public async Task GivenPeerHasPut(string peer, int count, string item, string building)
+    {
+        var added = await game.Peer(peer).Send(new PutInStorage
+        {
+            ItemId = Protos.Items.Id(item), Count = count, BuildingItemId = Protos.Items.Id(building)
+        });
+        Assert.AreEqual(count, added, $"{peer} put {added} of {count} {item} into the {building}");
+    }
+
+    // Storage boxes on the planet the peers share; each peer's own view
+    [Given("^every peer sees (\\d+) (.+) in the (.+)$")]
+    [Then("^every peer sees (\\d+) (.+) in the (.+)$")]
+    public async Task ThenEveryPeerSees(int count, string item, string building)
+    {
+        await game.PassBarrier();
+        var expected = $"item {Protos.Items.Id(item)} x{count}";
+        foreach (var peer in game.Peers)
+        {
+            var storages = (await peer.Send(new GetSnapshot())).Areas.Values
+                .SelectMany(a => a.Where(e => e.Key.StartsWith("storage "))).Select(e => e.Value).ToList();
+            Assert.AreEqual(1, storages.Count, $"storages at {peer.Name}: {string.Join(", ", storages)}");
+            Assert.AreEqual(expected, storages[0], $"contents of the {building} at {peer.Name}");
+        }
+    }
+
+    // Informational: what each peer collected since the last dismantle. A forced full collection shows as one more;
+    // the game also collects on its own, so this is printed, not checked.
+    [Then("the garbage collections since the dismantle are reported")]
+    public async Task ThenCollectionsAreReported()
+    {
+        await game.PassBarrier();
+        var after = await Collections();
+        foreach (var (name, count) in after)
+        {
+            Console.WriteLine($"{name}: {count - collectionsBefore.GetValueOrDefault(name)} garbage collection(s) since the dismantle");
+        }
+    }
+
+    private Dictionary<string, int> collectionsBefore = [];
+
+    private async Task<Dictionary<string, int>> Collections()
+    {
+        var statuses = await Task.WhenAll(game.Peers.Select(async p => (p.Name, (await p.Send(new GetStatus())).Collections)));
+        return statuses.ToDictionary(s => s.Name, s => s.Collections);
     }
 
     // By one grade; the first one by entity id on their planet

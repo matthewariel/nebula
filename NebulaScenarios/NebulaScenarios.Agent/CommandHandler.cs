@@ -26,7 +26,8 @@ public class CommandHandler : ICommandHandler
             Connected = players?.Connected.Count ?? 0,
             HandItem = GameMain.mainPlayer?.inhandItemId ?? 0,
             Tool = GameMain.mainPlayer?.controller?.actionBuild?.activeTool?.GetType().Name,
-            StationWindow = Stations.Shown()
+            StationWindow = Stations.Shown(),
+            Collections = System.GC.CollectionCount(0)
         };
     }
 
@@ -91,6 +92,11 @@ public class CommandHandler : ICommandHandler
     public int Handle(GiveItems command)
     {
         return Setup.GiveItems(command.ItemId, command.Count);
+    }
+
+    public int Handle(PutInStorage command)
+    {
+        return Setup.PutInStorage(command.ItemId, command.Count, command.BuildingItemId, command.Index);
     }
 
     public Done Handle(UnlockItem command)

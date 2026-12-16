@@ -151,6 +151,22 @@ public static class GameState
                 area[$"prebuild {i}"] = $"proto {prebuild.protoId} at {Format(prebuild.pos)}";
             }
         }
+        // Contents of storage boxes, e.g. "item 1001 x30"; an empty one as "empty"
+        var storagePool = factory.factoryStorage.storagePool;
+        for (var i = 1; i < factory.factoryStorage.storageCursor; i++)
+        {
+            var storage = storagePool[i];
+            if (storage == null || storage.id != i || storage.entityId <= 0)
+            {
+                continue;
+            }
+            var items = new SortedDictionary<int, int>();
+            foreach (var grid in storage.grids.Where(grid => grid.itemId != 0 && grid.count != 0))
+            {
+                items[grid.itemId] = (items.TryGetValue(grid.itemId, out var known) ? known : 0) + grid.count;
+            }
+            area[$"storage {i}"] = items.Count == 0 ? "empty" : string.Join(" ", items.Select(p => $"item {p.Key} x{p.Value}"));
+        }
         foreach (var station in factory.transport.stationPool.Where(station => station != null && station.id > 0))
         {
             foreach (var setting in Stations.Read(factory, station))

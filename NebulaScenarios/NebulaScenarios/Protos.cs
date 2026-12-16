@@ -7,6 +7,7 @@ public sealed class Protos(string kind, Dictionary<string, int> ids)
     {
         ["Iron ore"] = 1001,
         ["Copper ore"] = 1002,
+        ["Storage Mk.I"] = 2101,
         ["Interstellar logistics station"] = 2104,
         ["Tesla tower"] = 2201,
         ["Assembling machine Mk.I"] = 2303,

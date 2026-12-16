@@ -36,6 +36,30 @@
       | client A | client A |
       | host     | client A |
 
+  # Dismantling a box that holds items also gives back its contents, and then the game forces a full garbage
+  # collection. A peer that replays another player's dismantle skips that collection; the actor still runs it.
+  Scenario Outline: FA06 dismantling a storage box with items refunds box and contents only to the actor
+    Given a new game with host, client A and client B
+    And the Storage Mk.I is unlocked
+    And <builder> has 1 Storage Mk.I
+    And <builder> has 30 Iron ore
+    And <builder> has built a Storage Mk.I 8 m east
+    And <builder> has put 30 Iron ore into the Storage Mk.I
+    And every peer sees 30 Iron ore in the Storage Mk.I
+    When <actor> dismantles the Storage Mk.I
+    Then <actor> got 1 Storage Mk.I and 30 Iron ore back
+    And no other inventory changed
+    And there are 0 Storage Mk.I
+    And all peers agree
+    And no peer logged an error
+    And the garbage collections since the dismantle are reported
+
+    Examples:
+      | builder  | actor    |
+      | host     | host     |
+      | client A | client A |
+      | host     | client A |
+
   @fix:81777323
   Scenario Outline: FA08 upgrade without items is refused
     Given a new game with host, client A and client B

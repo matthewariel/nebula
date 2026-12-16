@@ -20,6 +20,7 @@ public interface ICommandHandler
     Dictionary<int, int> Handle(GetInventory command);
     Done Handle(Quit command);
     int Handle(GiveItems command);
+    int Handle(PutInStorage command);
     Done Handle(UnlockItem command);
     string Handle(UnlockTech command);
     Done Handle(MovePlayer command);

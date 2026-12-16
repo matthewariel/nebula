@@ -32,4 +32,6 @@ public class Status
     public string Tool { get; set; }
     // Station whose window shows its settings; 0 while closed, and on a client until the host's data arrived
     public int StationWindow { get; set; }
+    // Garbage collections of this process so far (GC.CollectionCount(0))
+    public int Collections { get; set; }
 }

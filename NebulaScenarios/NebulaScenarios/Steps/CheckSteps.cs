@@ -37,17 +37,20 @@ public class CheckSteps(Game game, Inventories inventories)
         }
     }
 
-    // e.g. "used 1 Assembling machine Mk.II and got 1 Assembling machine Mk.I back"
+    // e.g. "used 1 Assembling machine Mk.II and got 1 Assembling machine Mk.I back"; a part without its own verb
+    // takes the one before, e.g. "got 1 Storage Mk.I and 30 Iron ore back"
     [Then("^(host|client [A-Z]) ((?:used|got) .+)$")]
     public async Task ThenPeerUsedOrGot(string peer, string changes)
     {
         var expected = new Dictionary<int, int>();
+        var verb = "";
         foreach (var change in changes.Split(" and "))
         {
-            var match = Regex.Match(change, "^(used|got) (\\d+) (.+?)(?: back)?$");
-            Assert.IsTrue(match.Success, $"Not an inventory change: {change}");
+            var match = Regex.Match(change, "^(?:(used|got) )?(\\d+) (.+?)(?: back)?$");
+            Assert.IsTrue(match.Success && (match.Groups[1].Success || verb != ""), $"Not an inventory change: {change}");
+            verb = match.Groups[1].Success ? match.Groups[1].Value : verb;
             var count = int.Parse(match.Groups[2].Value);
-            expected[Protos.Items.Id(match.Groups[3].Value)] = match.Groups[1].Value == "used" ? -count : count;
+            expected[Protos.Items.Id(match.Groups[3].Value)] = verb == "used" ? -count : count;
         }
         await game.PassBarrier();
         AssertChange(expected, await inventories.Change(game.Peer(peer)), peer);
