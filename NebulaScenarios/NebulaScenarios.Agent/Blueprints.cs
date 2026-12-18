@@ -49,6 +49,9 @@ public static class Blueprints
         build.SetFactoryReferences();
         var tool = build.blueprintCopyTool;
         tool.SetFactoryReferences();
+        // The tool makes its blueprint when it opens, on its next frame, and drops it when it closes: a copy soon
+        // after the last one would find none (NullReferenceException in BlueprintUtils.GenerateBlueprintData).
+        tool.blueprint ??= BlueprintData.CreateNew();
         tool.selectedObjIds.Clear();
         selected.ForEach(i => tool.selectedObjIds.Add(i));
         // Sorters the copy tool would refuse (it then copies nothing) stay out.

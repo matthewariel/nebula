@@ -132,11 +132,14 @@ public static class Items
             return ActionResult.Of(Outcome.Missing, "no factory on the local planet");
         }
         var player = GameMain.mainPlayer.position;
-        var best = Belts(factory, itemId).OrderBy(id => (factory.entityPool[id].pos - player).sqrMagnitude).FirstOrDefault();
-        if (best == 0)
+        var belts = Belts(factory, itemId).OrderBy(id => (factory.entityPool[id].pos - player).sqrMagnitude).ToList();
+        if (belts.Count == 0)
         {
             return ActionResult.Of(Outcome.Missing, $"no belt carries item {itemId}");
         }
+        // Beside a belt with room at its spot (a line that is not backed up), else the nearest one.
+        var best = belts.FirstOrDefault(id => HasRoom(factory, id));
+        best = best == 0 ? belts[0] : best;
         var pos = factory.entityPool[best].pos;
         UIRoot.instance.uiGame.globemap.LocalPlanetTeleport(pos + Side(pos) * 3f);
         return ActionResult.Of(Outcome.Done);
@@ -244,6 +247,27 @@ public static class Items
                 yield return i;
             }
         }
+    }
+
+    // Room for one more cargo at the belt's spot: the 10 buffer bytes TryInsertItem needs there are free.
+    private static bool HasRoom(PlanetFactory factory, int entityId)
+    {
+        var traffic = factory.cargoTraffic;
+        ref var belt = ref traffic.beltPool[factory.entityPool[entityId].beltId];
+        var path = traffic.GetCargoPath(belt.segPathId);
+        var index = belt.segIndex + belt.segPivotOffset;
+        if (path == null || index < 5 || index + 5 >= path.pathLength)
+        {
+            return false;
+        }
+        for (var at = index - 4; at <= index + 5; at++)
+        {
+            if (path.GetCargoAtIndex(at, out _, out _, out _))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static bool Carries(CargoPath path, int index, int itemId)
