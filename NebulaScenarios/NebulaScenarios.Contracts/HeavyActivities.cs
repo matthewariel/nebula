@@ -127,6 +127,14 @@ public class ReloadFactory : Command<ActionResult>
     public override object Accept(ICommandHandler handler) => handler.Handle(this);
 }
 
+// Runs the garbage collector (GC.Collect, finalizers, GC.Collect) and starts Unity's unload of unused assets, to tell
+// memory a client still needs from memory it merely has not collected yet (lab diagnostics; a real client does not).
+// Returns the managed heap and the process's private bytes and working set before and after, in bytes.
+public class CollectGarbage : Command<Dictionary<string, long>>
+{
+    public override object Accept(ICommandHandler handler) => handler.Handle(this);
+}
+
 // Teleports the player to Position ([x, y, z] on the local planet, as GetStatus gives it). Setup shortcut.
 public class TeleportTo : Command<Done>
 {

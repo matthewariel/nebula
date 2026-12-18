@@ -51,6 +51,26 @@ public static class FactoryReload
 
     public static int Imports { get; private set; }
 
+    public static Dictionary<string, long> CollectGarbage()
+    {
+        var process = System.Diagnostics.Process.GetCurrentProcess();
+        var result = new Dictionary<string, long>
+        {
+            ["heap_before"] = System.GC.GetTotalMemory(false),
+            ["private_before"] = process.PrivateMemorySize64,
+            ["working_set_before"] = process.WorkingSet64
+        };
+        UnityEngine.Resources.UnloadUnusedAssets();
+        System.GC.Collect();
+        System.GC.WaitForPendingFinalizers();
+        System.GC.Collect();
+        process.Refresh();
+        result["heap_after"] = System.GC.GetTotalMemory(false);
+        result["private_after"] = process.PrivateMemorySize64;
+        result["working_set_after"] = process.WorkingSet64;
+        return result;
+    }
+
     // Before Nebula's prefix, which then sees factoryLoading and leaves the request to us.
     [HarmonyPatch(typeof(PlanetModelingManager), nameof(PlanetModelingManager.RequestLoadPlanetFactory))]
     [HarmonyPrefix]

@@ -53,6 +53,7 @@ public interface ICommandHandler
     ActionResult Handle(DismantleArea command);
     Dictionary<string, int> Handle(CountNear command);
     ActionResult Handle(ReloadFactory command);
+    Dictionary<string, long> Handle(CollectGarbage command);
     Done Handle(TeleportTo command);
     Dictionary<string, string> Handle(GetStoragesNear command);
 }

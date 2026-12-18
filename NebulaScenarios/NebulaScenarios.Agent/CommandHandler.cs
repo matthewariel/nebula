@@ -269,6 +269,11 @@ public class CommandHandler : ICommandHandler
         return FactoryReload.Mark(command.PlanetId);
     }
 
+    public Dictionary<string, long> Handle(CollectGarbage command)
+    {
+        return FactoryReload.CollectGarbage();
+    }
+
     public Done Handle(TeleportTo command)
     {
         Setup.TeleportTo(command.Position);

@@ -223,7 +223,10 @@ public static class Items
                 .ToList();
     }
 
-    // Entity ids of the belts whose cargo at the belt is ItemId.
+    // Entity ids of the belts that carry ItemId: some cargo of it within CarryReach of the belt's own spot on its path.
+    // Not only the belts with that cargo right at their spot: that spot is taken, so nothing could be put there.
+    private const int CarryReach = 40;
+
     private static IEnumerable<int> Belts(PlanetFactory factory, int itemId)
     {
         var traffic = factory.cargoTraffic;
@@ -236,12 +239,24 @@ public static class Items
             }
             ref var belt = ref traffic.beltPool[entity.beltId];
             var path = traffic.GetCargoPath(belt.segPathId);
-            if (path != null && path.GetCargoAtIndex(belt.segIndex + belt.segPivotOffset, out var cargo, out _, out _) &&
-                cargo.item == itemId)
+            if (path != null && Carries(path, belt.segIndex + belt.segPivotOffset, itemId))
             {
                 yield return i;
             }
         }
+    }
+
+    private static bool Carries(CargoPath path, int index, int itemId)
+    {
+        // Cargo is 10 buffer bytes long (head 250 and the bytes around it), so every 5th byte meets each cargo.
+        for (var at = Math.Max(5, index - CarryReach); at < Math.Min(path.pathLength, index + CarryReach); at += 5)
+        {
+            if (path.GetCargoAtIndex(at, out var cargo, out _, out _) && cargo.item == itemId)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void Transfer(StorageComponent from, StorageComponent to)
