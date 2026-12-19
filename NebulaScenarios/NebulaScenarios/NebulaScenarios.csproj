@@ -16,6 +16,10 @@
         <ProjectReference Include="..\NebulaScenarios.Contracts\NebulaScenarios.Contracts.csproj" />
     </ItemGroup>
     <ItemGroup>
+        <!-- The agent's event ring is plain .NET; its tests compile it here (the agent itself targets the game). -->
+        <Compile Include="..\NebulaScenarios.Agent\EventRing.cs" Link="Agent\EventRing.cs" />
+    </ItemGroup>
+    <ItemGroup>
         <!-- LauncherConfig.ScriptsDir -->
         <AssemblyMetadata Include="ScriptsDir" Value="$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine($(MSBuildProjectDirectory), '..', 'scripts'))))" />
     </ItemGroup>

@@ -26,6 +26,9 @@ public class MoveStorage : Command<ActionResult>
 {
     public bool ToStorage { get; set; }
 
+    // Action id for the exec stamp; 0: the agent picks the next one
+    public int Aid { get; set; }
+
     public override object Accept(ICommandHandler handler) => handler.Handle(this);
 }
 
@@ -35,6 +38,9 @@ public class DropItems : Command<ActionResult>
     public int ItemId { get; set; }
     public int Stacks { get; set; }
 
+    // Action id for the exec stamp; 0: the agent picks the next one
+    public int Aid { get; set; }
+
     public override object Accept(ICommandHandler handler) => handler.Handle(this);
 }
 
@@ -43,6 +49,9 @@ public class DropItems : Command<ActionResult>
 public class PickUpItems : Command<ActionResult>
 {
     public float RadiusM { get; set; }
+
+    // Action id for the exec stamp; 0: the agent picks the next one
+    public int Aid { get; set; }
 
     public override object Accept(ICommandHandler handler) => handler.Handle(this);
 }
@@ -62,6 +71,9 @@ public class PutOnBelts : Command<ActionResult>
     public int ItemId { get; set; }
     public int Count { get; set; }
     public float RadiusM { get; set; }
+
+    // Action id for the exec stamp; 0: the agent picks the next one
+    public int Aid { get; set; }
 
     public override object Accept(ICommandHandler handler) => handler.Handle(this);
 }
@@ -94,6 +106,9 @@ public class PasteBlueprint : Command<ActionResult>
     public float East { get; set; }
     public float North { get; set; }
 
+    // Action id for the exec stamp; 0: the agent picks the next one
+    public int Aid { get; set; }
+
     public override object Accept(ICommandHandler handler) => handler.Handle(this);
 }
 
@@ -104,6 +119,9 @@ public class DismantleArea : Command<ActionResult>
 {
     public float East { get; set; }
     public float North { get; set; }
+
+    // Action id for the exec stamp; 0: the agent picks the next one
+    public int Aid { get; set; }
 
     public override object Accept(ICommandHandler handler) => handler.Handle(this);
 }

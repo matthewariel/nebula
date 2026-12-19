@@ -56,4 +56,12 @@ public interface ICommandHandler
     Dictionary<string, long> Handle(CollectGarbage command);
     Done Handle(TeleportTo command);
     Dictionary<string, string> Handle(GetStoragesNear command);
+    Clock Handle(GetClock command);
+    AgentInfo Handle(GetAgentInfo command);
+    Done Handle(SetClientIndex command);
+    EventBatch Handle(TakeEvents command);
+    FrameStats Handle(GetFrameStats command);
+    WatchResult Handle(Watch command);
+    Done Handle(Unwatch command);
+    ActionResult Handle(SetInventory command);
 }

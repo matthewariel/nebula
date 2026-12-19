@@ -26,6 +26,12 @@ public static class FactoryReload
 
     public static int Requests { get; private set; }
 
+    // Asked the host again and waiting for its copy
+    public static bool IsAsked(int planetId)
+    {
+        return asked.Contains(planetId);
+    }
+
     public static ActionResult Mark(int planetId)
     {
         var planet = GameMain.galaxy.PlanetById(planetId);

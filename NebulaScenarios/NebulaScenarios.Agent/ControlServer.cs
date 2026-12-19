@@ -10,7 +10,8 @@ using WebSocketSharp.Server;
 
 namespace NebulaScenarios.Agent;
 
-// Takes commands from the runner on localhost and runs them on the main thread.
+// Takes commands from the runner on localhost and runs them on the main thread, one per frame; commands marked
+// ISocketThreadCommand are answered on the socket thread at once.
 public class ControlServer : IDisposable
 {
     private readonly WebSocketServer server;
@@ -43,6 +44,21 @@ public class ControlServer : IDisposable
             catch (Exception ex)
             {
                 Send(Wire.WriteFailure(-1, ex.Message));
+                return;
+            }
+            if (command is ISocketThreadCommand)
+            {
+                // Clock, events and frame statistics: at once, without waiting for a frame.
+                string direct;
+                try
+                {
+                    direct = Wire.WriteReply(id, command.Accept(Handler));
+                }
+                catch (Exception ex)
+                {
+                    direct = Wire.WriteFailure(id, ex.ToString());
+                }
+                Send(direct);
                 return;
             }
             ScenarioAgent.RunOnMainThread(() =>

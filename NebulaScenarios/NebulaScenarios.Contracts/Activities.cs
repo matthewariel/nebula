@@ -36,6 +36,9 @@ public class TravelToPlanet : Command<ActionResult>
 {
     public int PlanetId { get; set; }
 
+    // Action id for the exec stamp; 0: the agent picks the next one
+    public int Aid { get; set; }
+
     public override object Accept(ICommandHandler handler) => handler.Handle(this);
 }
 
@@ -67,6 +70,9 @@ public class DismantleAt : Command<ActionResult>
 {
     public float East { get; set; }
     public float North { get; set; }
+
+    // Action id for the exec stamp; 0: the agent picks the next one
+    public int Aid { get; set; }
 
     public override object Accept(ICommandHandler handler) => handler.Handle(this);
 }

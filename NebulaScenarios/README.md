@@ -3,6 +3,8 @@
 Multiplayer tests against real game instances: a host and clients, each with the scenario agent, driven by Gherkin scenarios.
 
 - `NebulaScenarios.Agent`: BepInEx plugin, inert unless the game starts with `-scenario-agent PORT -scenario-name NAME`. Runs the runner's commands on the main thread, through the menus and game methods a player triggers.
+  Instrumentation for dsp-lab's player-experience tests (`Instrumentation.cs` in the contracts): an event ring (`EventRing.cs`, `Events.cs`) read with `TakeEvents`, watches with Harmony postfixes (`Watch.cs`), exec stamps on player actions (`Exec.cs`), frame statistics (`FrameStats.cs`), arrival and join phases (`Arrival.cs`), barrier v2 (`Barrier.cs`), `GetClock` and `SetInventory`. `GetClock`, `TakeEvents`, `GetFrameStats` and `GetAgentInfo` are answered on the socket thread at once.
+  Server mode: on a Nebula dedicated server (`-nebula-server`) with the agent in its plugins it relays barriers and writes the host's events (builds on every planet, barriers, factory sends, frame statistics) to `scenario-events.jsonl` beside the `-logFile` (or `-scenario-events PATH`). It applies only the instrumentation patches and takes commands only with `-scenario-agent PORT`, on localhost. Every peer of a session needs the same agent build: the barrier packet changed in 0.2.0.
 - `NebulaScenarios.Contracts`: the commands. A command without a handler in the agent does not compile.
   `Activities.cs` holds commands for scripted benchmark players (dsp-lab): list planets, fast travel, move to and open stations, close windows, dismantle at a point.
 - `NebulaScenarios`: the runner (Reqnroll on MSTest). Scenarios in `Features/`, steps in `Steps/`.
